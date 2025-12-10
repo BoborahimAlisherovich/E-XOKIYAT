@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Xatirchi Raqamli Platformasi - Rasmiy Portal</title>
+    <meta name="description" content="Navoiy viloyati Xatirchi tumani raqamlashtirish platformasi" />
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons (FontAwesome) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind Config -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: '#0f172a', // Dark Slate (System dark)
+              accent: '#0ea5e9', // Sky Blue (Tech)
+              secondary: '#38bdf8', // Light Blue
+              gold: '#fbbf24', // Accent gold
+              dark: '#020617',
+              surface: '#1e293b',
+            },
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              display: ['Outfit', 'sans-serif'],
+            },
+            animation: {
+                'float': 'float 6s ease-in-out infinite',
+                'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            },
+            keyframes: {
+                float: {
+                    '0%, 100%': { transform: 'translateY(0)' },
+                    '50%': { transform: 'translateY(-20px)' },
+                }
+            }
+          }
+        }
+      }
+    </script>
+
+    <!-- Custom CSS -->
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f8fafc;
+      }
+      
+      h1, h2, h3, h4, h5, h6 {
+        font-family: 'Outfit', sans-serif;
+      }
+
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0f172a;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #0ea5e9;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #38bdf8;
+      }
+
+      /* Scroll Reveal Animation */
+      .reveal {
+        opacity: 0;
+        transform: translateY(40px);
+        transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+      }
+      .reveal.active {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Hero Slider Animations */
+      .slide {
+        opacity: 0;
+        transition: opacity 1.5s ease-in-out;
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+      }
+      .slide.active {
+        opacity: 1;
+        z-index: 1;
+      }
+      .slide-bg {
+        transform: scale(1.1);
+        transition: transform 10s ease-out;
+      }
+      .slide.active .slide-bg {
+        transform: scale(1);
+      }
+      .slide-content {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.8s ease-out 0.5s;
+      }
+      .slide.active .slide-content {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* 3D Card Hover Effect */
+      .tilt-card {
+        transition: transform 0.1s ease;
+        transform-style: preserve-3d;
+      }
+      
+      /* Glassmorphism */
+      .glass {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+      .glass-dark {
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      /* Loader */
+      #loader {
+        position: fixed;
+        inset: 0;
+        background: #0f172a;
+        z-index: 9999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: opacity 0.5s ease;
+      }
+      
+      /* Gradient Text */
+      .text-gradient {
+        background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.556.0",
+    "react": "https://aistudiocdn.com/react@^19.2.1",
+    "react/": "https://aistudiocdn.com/react@^19.2.1/",
+    "framer-motion": "https://aistudiocdn.com/framer-motion@^12.23.25"
+  }
+}
+</script>
+</head>
+<body class="text-slate-800 antialiased overflow-x-hidden">
+
+    <!-- Page Loader -->
+    <div id="loader">
+        <div class="flex flex-col items-center">
+            <div class="relative w-20 h-20">
+                <div class="absolute inset-0 border-4 border-slate-700 rounded-full"></div>
+                <div class="absolute inset-0 border-4 border-accent border-t-transparent rounded-full animate-spin"></div>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <!-- <span class="text-white font-bold text-xl"></span> -->
+                    <img src="logo.png" alt="Xatirchi Logo" class="w-10 h-10"/>
+                </div>
+            </div>
+            <p class="text-accent font-bold mt-4 tracking-widest text-sm animate-pulse">YUKLANMOQDA...</p>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header id="main-header" class="fixed w-full z-50 transition-all duration-300 top-0">
+        <!-- Top Bar -->
+        <div id="top-bar" class="bg-dark text-slate-400 py-2 border-b border-slate-800 transition-all duration-300">
+            <div class="container mx-auto px-4">
+                <div class="flex flex-col md:flex-row justify-between items-center text-xs">
+                    <!-- Left -->
+                    <div class="flex flex-wrap items-center gap-6 justify-center">
+                        <span class="flex items-center text-accent">
+                            <i class="fa-solid fa-location-dot mr-2"></i> Navoiy viloyati, Xatirchi tumani
+                        </span>
+                        <div class="hidden md:block w-px h-3 bg-slate-700"></div>
+                        <span class="flex items-center">
+                            <i class="fa-solid fa-clock mr-2"></i> Tizim vaqti: <span id="current-time" class="ml-1 font-mono text-white"></span>
+                        </span>
+                    </div>
+                    <!-- Right -->
+                    <div class="flex items-center gap-4 mt-2 md:mt-0">
+                        <a href="http://t.me/Nur19840" class="hover:text-white transition-colors"><i class="fa-solid fa-headset mr-1"></i> Texnik yordam</a>
+                        <div class="flex items-center bg-slate-800 rounded px-1 py-0.5">
+                            <button class="px-2 py-0.5 rounded text-white font-bold bg-accent text-[10px]">UZ</button>
+                            <button class="px-2 py-0.5 rounded text-slate-400 hover:text-white text-[10px]">RU</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navbar -->
+        <div id="navbar" class="bg-white/80 backdrop-blur-md border-b border-slate-200 py-4 transition-all duration-300">
+            <div class="container mx-auto px-4">
+                <div class="flex justify-between items-center">
+                    <!-- Logo -->
+                    <div class="flex items-center gap-3">
+                                            <img src="logo.png" alt="Xatirchi Logo" class="w-10 h-10"/>
+
+                        <div class="flex flex-col">
+                            <h1 class="text-primary font-display font-bold text-xl leading-none tracking-tight">
+                                XATIRCHI
+                            </h1>
+                            <p class="text-accent font-medium text-[11px] uppercase tracking-[0.15em]">
+                                Raqamlashtirish Markazi
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Desktop Nav -->
+                    <nav class="hidden lg:flex items-center space-x-1">
+                        <a href="#" class="px-4 py-2 text-slate-600 hover:text-accent font-semibold text-sm transition-all rounded-lg hover:bg-slate-50">Bosh sahifa</a>
+                        <a href="#about" class="px-4 py-2 text-slate-600 hover:text-accent font-semibold text-sm transition-all rounded-lg hover:bg-slate-50">Loyiha haqida</a>
+                        <a href="#services" class="px-4 py-2 text-slate-600 hover:text-accent font-semibold text-sm transition-all rounded-lg hover:bg-slate-50">Tizim xizmatlari</a>
+                        <a href="#features" class="px-4 py-2 text-slate-600 hover:text-accent font-semibold text-sm transition-all rounded-lg hover:bg-slate-50">Imkoniyatlar</a>
+                        <a href="#news" class="px-4 py-2 text-slate-600 hover:text-accent font-semibold text-sm transition-all rounded-lg hover:bg-slate-50">Yangiliklar</a>
+                        
+                        <div class="ml-4 pl-4 border-l border-slate-200">
+                            <!-- <a href="#" class="bg-primary hover:bg-slate-800 text-white px-5 py-2.5 rounded-lg text-sm font-semibold shadow-lg shadow-primary/30 transition-all transform hover:-translate-y-0.5 flex items-center gap-2">
+                                <i class="fa-solid fa-arrow-right-to-bracket"></i> Tizimga kirish
+                            </a> -->
+                        </div>
+                    </nav>
+
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-btn" class="lg:hidden text-primary p-2 hover:bg-slate-100 rounded-lg transition-colors">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobile-menu" class="hidden lg:hidden absolute top-full left-0 w-full bg-white shadow-xl border-t z-50 animate-[fadeIn_0.3s_ease]">
+                <div class="flex flex-col p-4 space-y-2">
+                    <a href="#" class="block px-4 py-3 rounded-lg hover:bg-slate-50 font-medium text-slate-700">Bosh sahifa</a>
+                    <a href="#about" class="block px-4 py-3 rounded-lg hover:bg-slate-50 font-medium text-slate-700">Loyiha haqida</a>
+                    <a href="#services" class="block px-4 py-3 rounded-lg hover:bg-slate-50 font-medium text-slate-700">Tizim xizmatlari</a>
+                    <a href="#features" class="block px-4 py-3 rounded-lg hover:bg-slate-50 font-medium text-slate-700">Imkoniyatlar</a>
+                    <!-- <a href="#" class="block px-4 py-3 rounded-lg bg-primary text-white text-center font-bold mt-2">Tizimga kirish</a> -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="home" class="relative h-[800px] overflow-hidden bg-primary text-white">
+        <!-- Abstract Tech Background -->
+        <div class="absolute inset-0 opacity-20">
+             <div class="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_50%,rgba(14,165,233,0.3),transparent_50%)]"></div>
+             <!-- Grid Pattern -->
+             <div class="absolute inset-0" style="background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px); background-size: 40px 40px;"></div>
+        </div>
+
+        <!-- Slides -->
+        <div id="hero-slider" class="absolute inset-0">
+            <!-- Slide 1 -->
+            <div class="slide active">
+                <div class="absolute inset-0 bg-cover bg-center slide-bg" style="background-image: url('https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=2670&auto=format&fit=crop');"></div>
+                <div class="absolute inset-0 bg-gradient-to-r from-primary via-primary/90 to-primary/40"></div>
+                
+                <div class="absolute inset-0 flex items-center">
+                    <div class="container mx-auto px-4">
+                        <div class="slide-content max-w-3xl">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/20 border border-accent/30 text-accent text-sm font-semibold mb-6 backdrop-blur-sm">
+                                <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+                                Raqamli O'zbekiston - 2030
+                            </div>
+                            <h1 class="text-5xl md:text-7xl font-display font-bold mb-6 leading-tight">
+                                Xatirchi Tumani <br/>
+                                <span class="text-transparent bg-clip-text bg-gradient-to-r from-accent to-blue-400">Raqamli Ekotizimi</span>
+                            </h1>
+                            <p class="text-xl text-slate-300 mb-10 leading-relaxed max-w-2xl font-light">
+                                Davlat xizmatlari, ijtimoiy monitoring va boshqaruv jarayonlarini yagona raqamli platformada birlashtiramiz.
+                            </p>
+                            <div class="flex gap-4">
+                                <a href="#about" class="bg-accent hover:bg-sky-400 text-white font-bold py-4 px-8 rounded-xl shadow-lg shadow-sky-500/30 transition-all transform hover:-translate-y-1">
+                                    Loyiha haqida
+                                </a>
+                                <button class="bg-white/10 hover:bg-white/20 backdrop-blur-md text-white font-semibold py-4 px-8 rounded-xl border border-white/20 transition-all flex items-center gap-2">
+                                    <i class="fa-solid fa-play"></i> Video taqdimot
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 2 -->
+            <div class="slide">
+                <div class="absolute inset-0 bg-cover bg-center slide-bg" style="background-image: url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2670&auto=format&fit=crop');"></div>
+                <div class="absolute inset-0 bg-gradient-to-r from-primary via-primary/90 to-primary/40"></div>
+                
+                <div class="absolute inset-0 flex items-center">
+                    <div class="container mx-auto px-4">
+                        <div class="slide-content max-w-3xl">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/20 border border-green-500/30 text-green-400 text-sm font-semibold mb-6 backdrop-blur-sm">
+                                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                                Big Data Analytics
+                            </div>
+                            <h1 class="text-5xl md:text-7xl font-display font-bold mb-6 leading-tight">
+                                Ma'lumotlarga asoslangan <br/>
+                                <span class="text-green-400">Samarali Boshqaruv</span>
+                            </h1>
+                            <p class="text-xl text-slate-300 mb-10 leading-relaxed max-w-2xl font-light">
+                                Real vaqt rejimida tuman ko'rsatkichlarini tahlil qilish uchun mo'ljallangan.
+                            </p>
+                            <div class="flex gap-4">
+                                <a href="#features" class="bg-green-500 hover:bg-green-400 text-white font-bold py-4 px-8 rounded-xl shadow-lg shadow-green-500/30 transition-all transform hover:-translate-y-1">
+                                    Imkoniyatlar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Slider Controls -->
+        <div class="absolute bottom-10 right-10 flex gap-3 z-20">
+            <button id="prev-slide" class="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 text-white transition-all"><i class="fa-solid fa-arrow-left"></i></button>
+            <button id="next-slide" class="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 text-white transition-all"><i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+    </section>
+
+    <!-- NEW SECTION: LOYIHA HAQIDA (ABOUT) -->
+    <section id="about" class="py-24 bg-white relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-1/2 h-full bg-slate-50 skew-x-12 translate-x-20 z-0"></div>
+        
+        <div class="container mx-auto px-4 relative z-10">
+            <div class="flex flex-col lg:flex-row items-center gap-16">
+                <!-- Text Content -->
+                <div class="lg:w-1/2 reveal">
+                    <h4 class="text-accent font-bold uppercase tracking-widest mb-2 text-sm">Platforma Haqida</h4>
+                    <h2 class="text-4xl md:text-5xl font-display font-bold text-slate-900 mb-6">
+                        Raqamli kelajak sari <br/>ishonchli qadam
+                    </h2>
+                    <p class="text-slate-600 text-lg leading-relaxed mb-6">
+                        Xatirchi tumani raqamlashtirish platformasi – bu tumandagi barcha ijtimoiy-iqtisodiy sohalarni yagona axborot tizimiga birlashtiruvchi innovatsion loyihadir.
+                    </p>
+                    <p class="text-slate-600 leading-relaxed mb-8">
+                        Loyiha doirasida hokimiyat faoliyati, fuqarolar murojaatlari, qurilish obyektlari nazorati va ijtimoiy himoya tizimlari to'liq avtomatlashtiriladi. Bu esa shaffoflikni ta'minlaydi va byurokratiyani kamaytiradi.
+                    </p>
+                    
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 bg-blue-50 rounded-lg flex items-center justify-center text-blue-600 shrink-0">
+                                <i class="fa-solid fa-check-double text-xl"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-bold text-slate-900">Shaffoflik</h5>
+                                <p class="text-sm text-slate-500">Barcha jarayonlar ochiq va nazorat ostida</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 bg-green-50 rounded-lg flex items-center justify-center text-green-600 shrink-0">
+                                <i class="fa-solid fa-bolt text-xl"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-bold text-slate-900">Tezkorlik</h5>
+                                <p class="text-sm text-slate-500">Ma'lumot almashinuvi soniyalarda</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Abstract Visual/Image -->
+                <div class="lg:w-1/2 relative reveal" style="transition-delay: 200ms;">
+                    <div class="relative rounded-2xl overflow-hidden shadow-2xl shadow-blue-900/20 border border-slate-200 bg-white p-2">
+                        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=2015&auto=format&fit=crop" alt="Dashboard concept" class="rounded-xl w-full h-auto">
+                        
+                        <!-- Floating Card 1 -->
+                        <div class="absolute -bottom-6 -left-6 bg-white p-4 rounded-xl shadow-xl border border-slate-100 animate-float">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center text-green-600">
+                                    <i class="fa-solid fa-arrow-trend-up"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-slate-500 font-bold uppercase">Samaradorlik</p>
+                                    <p class="text-lg font-bold text-slate-800">+128%</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Floating Card 2 -->
+                        <div class="absolute -top-6 -right-6 bg-primary p-4 rounded-xl shadow-xl border border-slate-700 animate-float" style="animation-delay: 2s;">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-accent/20 rounded-full flex items-center justify-center text-accent">
+                                    <i class="fa-solid fa-database"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-slate-400 font-bold uppercase">Ma'lumotlar</p>
+                                    <p class="text-lg font-bold text-white">Xavfsiz</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION: TIZIM XIZMATLARI (Formerly Services) -->
+    <section id="services" class="py-24 bg-slate-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16 reveal">
+                <h4 class="text-accent font-bold uppercase tracking-widest mb-3 text-sm">Funksionallik</h4>
+                <h2 class="text-3xl md:text-5xl font-display font-bold text-slate-900">Tizim Xizmatlari</h2>
+                <p class="text-slate-500 mt-4 max-w-2xl mx-auto">Platforma doirasida taqdim etiladigan asosiy raqamli modullar va xizmatlar</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Card 1 -->
+                <div class="reveal bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 group border border-slate-100 hover:border-accent/30 hover:-translate-y-2">
+                    <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-2xl mb-6 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                        <i class="fa-solid fa-network-wired"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-3 group-hover:text-blue-600 transition-colors">Yagona Baza</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">
+                        Tumandagi barcha tashkilotlar va obyektlar haqidagi ma'lumotlarning markazlashgan raqamli bazasi.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="reveal bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 group border border-slate-100 hover:border-accent/30 hover:-translate-y-2" style="transition-delay: 100ms;">
+                    <div class="w-16 h-16 bg-cyan-50 text-cyan-600 rounded-2xl flex items-center justify-center text-2xl mb-6 group-hover:bg-cyan-600 group-hover:text-white transition-colors">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-3 group-hover:text-cyan-600 transition-colors">KPI & Monitoring</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">
+                        Mas'ul xodimlarning ish samaradorligini (KPI) real vaqt rejimida baholash va monitoring qilish tizimi.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="reveal bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 group border border-slate-100 hover:border-accent/30 hover:-translate-y-2" style="transition-delay: 200ms;">
+                    <div class="w-16 h-16 bg-violet-50 text-violet-600 rounded-2xl flex items-center justify-center text-2xl mb-6 group-hover:bg-violet-600 group-hover:text-white transition-colors">
+                        <i class="fa-solid fa-file-signature"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-3 group-hover:text-violet-600 transition-colors">E-Murojaat</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">
+                        Fuqarolar murojaatlarini qabul qilish, yo'naltirish va ijrosini nazorat qilishning avtomatlashgan moduli.
+                    </p>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="reveal bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 group border border-slate-100 hover:border-accent/30 hover:-translate-y-2" style="transition-delay: 300ms;">
+                    <div class="w-16 h-16 bg-orange-50 text-orange-600 rounded-2xl flex items-center justify-center text-2xl mb-6 group-hover:bg-orange-600 group-hover:text-white transition-colors">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-3 group-hover:text-orange-600 transition-colors">Geo-Axborot</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed">
+                        Hududdagi yer maydonlari, bino va inshootlarni xaritada vizuallashtirish va kadastr nazorati.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEW SECTION: ILOVA IMKONIYATLARI (APP FEATURES / WOW FACTOR) -->
+    <section id="features" class="py-24 bg-primary relative overflow-hidden">
+        <!-- Background Glows -->
+        <div class="absolute top-0 left-1/4 w-96 h-96 bg-accent/20 rounded-full blur-[100px]"></div>
+        <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-blue-600/20 rounded-full blur-[100px]"></div>
+        
+        <div class="container mx-auto px-4 relative z-10">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 reveal">
+                <div>
+                    <h4 class="text-accent font-bold uppercase tracking-widest mb-2 text-sm">Interfeys & Dizayn</h4>
+                    <h2 class="text-4xl md:text-5xl font-display font-bold text-white">
+                        Ilova Imkoniyatlari
+                    </h2>
+                    <p class="text-slate-400 mt-4 max-w-xl">
+                        Zamonaviy, qulay va intuitiv tushunarli interfeys. Sizning dashboardingiz - sizning nazoratingizda.
+                    </p>
+                </div>
+                <div class="hidden md:block">
+                    <button class="text-white border border-white/20 hover:bg-white/10 px-6 py-3 rounded-full transition-all">
+                        Barcha imkoniyatlar <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Showcase Grid (Placeholders for your screenshots) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                
+                <!-- Feature 1 -->
+                <div class="group relative perspective-1000 reveal">
+                    <div class="tilt-card bg-slate-800/50 rounded-2xl p-2 border border-slate-700 hover:border-accent/50 hover:shadow-[0_0_30px_rgba(14,165,233,0.3)] transition-all duration-500">
+                        <!-- Image Container (Replace src with your dashboard image) -->
+                        <div class="relative overflow-hidden rounded-xl aspect-video bg-slate-900 group-hover:scale-[1.02] transition-transform duration-500">
+                            <img src="boshsahifa.png" alt="Dashboard Main" class="w-full h-full object-cover opacity-90 group-hover:opacity-100">
+                            <!-- Overlay UI elements mockup -->
+                            <div class="absolute bottom-4 left-4 right-4 p-4 glass-dark rounded-lg transform translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                                <h4 class="text-white font-bold">Asosiy Panel</h4>
+                                <p class="text-slate-300 text-xs mt-1">Umumiy statistika va kunlik ko'rsatkichlar monitoringi.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="group relative perspective-1000 reveal" style="transition-delay: 150ms;">
+                    <div class="tilt-card bg-slate-800/50 rounded-2xl p-2 border border-slate-700 hover:border-green-500/50 hover:shadow-[0_0_30px_rgba(34,197,94,0.3)] transition-all duration-500">
+                        <div class="relative overflow-hidden rounded-xl aspect-video bg-slate-900 group-hover:scale-[1.02] transition-transform duration-500">
+                            <img src="analiz.png" alt="Analytics" class="w-full h-full object-cover opacity-90 group-hover:opacity-100">
+                            <div class="absolute bottom-4 left-4 right-4 p-4 glass-dark rounded-lg transform translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                                <h4 class="text-white font-bold">Tahliliy Grafiklar</h4>
+                                <p class="text-slate-300 text-xs mt-1">Oylik va yillik o'sish dinamikasini vizual tahlil qilish.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="group relative perspective-1000 reveal" style="transition-delay: 300ms;">
+                    <div class="tilt-card bg-slate-800/50 rounded-2xl p-2 border border-slate-700 hover:border-purple-500/50 hover:shadow-[0_0_30px_rgba(168,85,247,0.3)] transition-all duration-500">
+                        <div class="relative overflow-hidden rounded-xl aspect-video bg-slate-900 group-hover:scale-[1.02] transition-transform duration-500">
+                            <img src="tashkelotlar.png" alt="Users" class="w-full h-full object-cover opacity-90 group-hover:opacity-100">
+                            <div class="absolute bottom-4 left-4 right-4 p-4 glass-dark rounded-lg transform translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                                <h4 class="text-white font-bold">Xodimlar Nazorati</h4>
+                                <p class="text-slate-300 text-xs mt-1">Har bir xodimning faolligi va vazifalari ijrosi.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="group relative perspective-1000 reveal" style="transition-delay: 450ms;">
+                    <div class="tilt-card bg-slate-800/50 rounded-2xl p-2 border border-slate-700 hover:border-orange-500/50 hover:shadow-[0_0_30px_rgba(249,115,22,0.3)] transition-all duration-500">
+                        <div class="relative overflow-hidden rounded-xl aspect-video bg-slate-900 group-hover:scale-[1.02] transition-transform duration-500">
+                            <img src="xarita.png" alt="Map" class="w-full h-full object-cover opacity-90 group-hover:opacity-100">
+                            <div class="absolute bottom-4 left-4 right-4 p-4 glass-dark rounded-lg transform translate-y-full group-hover:translate-y-0 transition-transform duration-300">
+                                <h4 class="text-white font-bold">Interaktiv Xarita</h4>
+                                <p class="text-slate-300 text-xs mt-1">Obyektlarni xaritada ko'rish va hududiy tahlil.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- STATISTICS -->
+    <section id="statistics" class="py-20 bg-white relative">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                <div class="text-center reveal">
+                    <div class="text-4xl md:text-5xl font-bold text-primary mb-2">32+</div>
+                    <p class="text-slate-500 font-medium">Raqamlashgan tashkilot</p>
+                </div>
+                <div class="text-center reveal" style="transition-delay: 100ms;">
+                    <div class="text-4xl md:text-5xl font-bold text-accent mb-2">12K+</div>
+                    <p class="text-slate-500 font-medium">Elektron hujjatlar</p>
+                </div>
+                <div class="text-center reveal" style="transition-delay: 200ms;">
+                    <div class="text-4xl md:text-5xl font-bold text-primary mb-2">24/7</div>
+                    <p class="text-slate-500 font-medium">Tizim faoliyati</p>
+                </div>
+                <div class="text-center reveal" style="transition-delay: 300ms;">
+                    <div class="text-4xl md:text-5xl font-bold text-accent mb-2">100%</div>
+                    <p class="text-slate-500 font-medium">Xavfsizlik</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEWS -->
+    <section id="news" class="py-20 bg-slate-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-end mb-12 reveal">
+                <div>
+                    <h4 class="text-accent font-bold uppercase tracking-widest mb-2">Matbuot markazi</h4>
+                    <h2 class="text-3xl md:text-4xl font-bold text-slate-900">Platforma Yangiliklari</h2>
+                </div>
+                <a href="#" class="hidden md:flex items-center text-primary font-semibold hover:text-accent transition-colors">
+                    Barcha yangiliklar <i class="fa-solid fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- News 1 -->
+                <article class="reveal bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 group">
+                    <div class="h-48 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1573164713988-8665fc963095?q=80&w=2669&auto=format&fit=crop" alt="News" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <div class="p-6">
+                        <span class="text-accent text-xs font-bold uppercase mb-2 block">Texnologiya</span>
+                        <h3 class="text-lg font-bold text-slate-800 mb-3 group-hover:text-accent transition-colors">Yangi server uskunalari o'rnatildi</h3>
+                        <p class="text-slate-500 text-sm mb-4">Ma'lumotlar bazasi tezligini oshirish maqsadida Xatirchi tuman markaziy serveri yangilandi.</p>
+                        <a href="#" class="text-sm font-bold text-primary hover:text-accent flex items-center">O'qish <i class="fa-solid fa-arrow-right ml-2 text-xs"></i></a>
+                    </div>
+                </article>
+
+                <!-- News 2 -->
+                <article class="reveal bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 group" style="transition-delay: 100ms;">
+                    <div class="h-48 overflow-hidden">
+                        <img src="Taqdimot.png" alt="News" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <div class="p-6">
+                        <span class="text-accent text-xs font-bold uppercase mb-2 block">Trening</span>
+                        <h3 class="text-lg font-bold text-slate-800 mb-3 group-hover:text-accent transition-colors">Xodimlar uchun master-klass</h3>
+                        <p class="text-slate-500 text-sm mb-4">Tuman hokimligi xodimlari uchun yangi platformadan foydalanish bo'yicha o'quv seminari bo'lib o'tdi.</p>
+                        <a href="#" class="text-sm font-bold text-primary hover:text-accent flex items-center">O'qish <i class="fa-solid fa-arrow-right ml-2 text-xs"></i></a>
+                    </div>
+                </article>
+
+                <!-- News 3 -->
+                <article class="reveal bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 group" style="transition-delay: 200ms;">
+                    <div class="h-48 overflow-hidden">
+                        <img src="Xokim.png" alt="News" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <div class="p-6">
+                        <span class="text-accent text-xs font-bold uppercase mb-2 block">Integratsiya</span>
+                        <h3 class="text-lg font-bold text-slate-800 mb-3 group-hover:text-accent transition-colors">My.Gov.Uz bilan integratsiya</h3>
+                        <p class="text-slate-500 text-sm mb-4">Endi platformaga kirish uchun va sayt Xavfsizlikini taminlash maqsadida  OneID integratsiya qilindi   </p>
+                        <a href="#" class="text-sm font-bold text-primary hover:text-accent flex items-center">O'qish <i class="fa-solid fa-arrow-right ml-2 text-xs"></i></a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-dark text-white pt-16 pb-8 border-t border-slate-800">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <!-- Brand -->
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 bg-accent rounded-lg flex items-center justify-center text-white font-bold text-xl">X</div>
+                        <div>
+                            <h3 class="font-bold text-lg leading-tight">XATIRCHI</h3>
+                            <p class="text-slate-400 text-xs">Raqamlashtirish Markazi</p>
+                        </div>
+                    </div>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-6 max-w-sm">
+                        Xatirchi tumani hokimligi huzuridagi Raqamlashtirish markazi rasmiy platformasi. Barcha huquqlar himoyalangan.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="https://t.me/Xatirchi_tuman_hokimligi" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-accent transition-colors"><i class="fa-brands fa-telegram"></i></a>
+                        <a href="https://www.instagram.com/xatirchiliklar_uz/" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-accent transition-colors"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-accent transition-colors"><i class="fa-brands fa-facebook"></i></a>
+                    </div>
+                </div>
+
+                <!-- Contact -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6 text-white">Bog'lanish</h4>
+                    <ul class="space-y-4 text-sm text-slate-400">
+                        <li class="flex items-start"><i class="fa-solid fa-location-dot mr-3 text-accent mt-1"></i> <span>Navoiy viloyati, Xatirchi tumani, Mustaqillik ko'chasi, 1-uy</span></li>
+                        <li class="flex items-center"><i class="fa-solid fa-phone mr-3 text-accent"></i> <span>+998 99 414 50 00</span></li>
+                        <li class="flex items-center"><i class="fa-solid fa-envelope mr-3 text-accent"></i> <span>info@xatirchi.uz</span></li>
+                    </ul>
+                </div>
+
+                <!-- Links -->
+                <div>
+                    <h4 class="text-lg font-bold mb-6 text-white">Hamkorlar</h4>
+                    <ul class="space-y-3 text-sm text-slate-400">
+                        <li><a href="https://digital.gov.uz/oz" class="hover:text-accent transition-colors">Raqamli texnologiyalar vazirligi</a></li>
+                        <li><a href="https://my.gov.uz/" class="hover:text-accent transition-colors">My.Gov.Uz</a></li>
+                        <li><a href="https://old.navoi.uz/uz/" class="hover:text-accent transition-colors">Navoiy Viloyat Hokimligi</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-slate-500">
+                <p>&copy; 2025 Xatirchi Raqamlashayotgan Markazi.</p>
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <a href="https://t.me/Boborahim_00" class="hover:text-white">Sayt yaratuvchisi</a>
+                    <a href="https://www.linkedin.com/in/boborahim-rustamqulov-a1a1652b0/" class="hover:text-white">linkedin</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- LOADER ---
+            const loader = document.getElementById('loader');
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                }, 500);
+            }, 1000);
+
+            // --- TIME ---
+            function updateTime() {
+                const now = new Date();
+                document.getElementById('current-time').textContent = now.toLocaleTimeString('uz-UZ', {hour: '2-digit', minute:'2-digit'});
+            }
+            setInterval(updateTime, 1000);
+            updateTime();
+
+            // --- STICKY HEADER ---
+            const topBar = document.getElementById('top-bar');
+            const navbar = document.getElementById('navbar');
+            
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 40) {
+                    topBar.style.marginTop = `-${topBar.offsetHeight}px`;
+                    navbar.classList.add('shadow-lg', 'bg-white/95');
+                } else {
+                    topBar.style.marginTop = '0';
+                    navbar.classList.remove('shadow-lg', 'bg-white/95');
+                }
+            });
+
+            // --- MOBILE MENU ---
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            menuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+                const icon = menuBtn.querySelector('i');
+                icon.classList.toggle('fa-bars');
+                icon.classList.toggle('fa-xmark');
+            });
+
+            // --- HERO SLIDER ---
+            const slides = document.querySelectorAll('.slide');
+            const prevBtn = document.getElementById('prev-slide');
+            const nextBtn = document.getElementById('next-slide');
+            let currentSlide = 0;
+            const slideIntervalTime = 6000;
+            let slideInterval;
+
+            function showSlide(index) {
+                slides.forEach(slide => slide.classList.remove('active'));
+                slides[index].classList.add('active');
+            }
+
+            function nextSlide() {
+                currentSlide = (currentSlide + 1) % slides.length;
+                showSlide(currentSlide);
+            }
+
+            function prevSlide() {
+                currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+                showSlide(currentSlide);
+            }
+
+            nextBtn.addEventListener('click', () => { nextSlide(); resetInterval(); });
+            prevBtn.addEventListener('click', () => { prevSlide(); resetInterval(); });
+
+            function startInterval() { slideInterval = setInterval(nextSlide, slideIntervalTime); }
+            function resetInterval() { clearInterval(slideInterval); startInterval(); }
+            startInterval();
+
+            // --- SCROLL REVEAL ---
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        revealObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+            // --- TILT EFFECT FOR CARDS ---
+            document.querySelectorAll('.tilt-card').forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    
+                    const rotateX = ((y - centerY) / centerY) * -5; // Max -5deg rotation
+                    const rotateY = ((x - centerX) / centerX) * 5;  // Max 5deg rotation
+
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
